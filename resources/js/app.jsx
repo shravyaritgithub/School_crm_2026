@@ -10,18 +10,24 @@ import { navItems } from './nav';
 
 function moduleRoutes() {
     const routes = [];
-    const walk = (items, parentTitle) => {
+    const seen = new Set();
+    const walk = (items) => {
         for (const item of items) {
             if (item.children) {
-                routes.push(
-                    <Route
-                        key={item.to}
-                        path={item.to}
-                        element={<Navigate to={item.children[0].to} replace />}
-                    />
-                );
-                walk(item.children, item.label);
-            } else if (item.to && item.to !== '/dashboard') {
+                const first = item.children[0]?.to;
+                if (item.to && first && item.to !== first && !seen.has(item.to)) {
+                    seen.add(item.to);
+                    routes.push(
+                        <Route
+                            key={item.to}
+                            path={item.to}
+                            element={<Navigate to={first} replace />}
+                        />
+                    );
+                }
+                walk(item.children);
+            } else if (item.to && item.to !== '/dashboard' && !seen.has(item.to)) {
+                seen.add(item.to);
                 routes.push(
                     <Route
                         key={item.to}

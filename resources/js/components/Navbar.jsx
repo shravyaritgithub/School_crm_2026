@@ -3,7 +3,7 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import { ChevronDown, Menu, X } from 'lucide-react';
 import { navItems, findModule } from '../nav';
 
-function Dropdown({ item, open, onToggle, onClose }) {
+function Dropdown({ item, open, onToggle, onClose, active }) {
     const ref = useRef(null);
 
     useEffect(() => {
@@ -19,10 +19,10 @@ function Dropdown({ item, open, onToggle, onClose }) {
         <div className="relative" ref={ref}>
             <button
                 onClick={onToggle}
-                className={`flex items-center gap-1.5 px-4 py-3 text-sm font-medium whitespace-nowrap transition-colors ${
-                    open
-                        ? 'text-white bg-white/10'
-                        : 'text-slate-300 hover:text-white hover:bg-white/5'
+                className={`flex items-center gap-1.5 px-4 py-3 text-sm font-medium whitespace-nowrap transition-colors border-b-2 ${
+                    open || active
+                        ? 'text-white bg-white/10 border-secondary'
+                        : 'text-slate-300 hover:text-white hover:bg-white/5 border-transparent'
                 }`}
             >
                 {item.label}
@@ -82,6 +82,7 @@ export default function Navbar() {
                                 <Dropdown
                                     key={item.label}
                                     item={item}
+                                    active={activeModule?.label === item.label}
                                     open={openLabel === item.label}
                                     onToggle={() =>
                                         setOpenLabel(openLabel === item.label ? null : item.label)
