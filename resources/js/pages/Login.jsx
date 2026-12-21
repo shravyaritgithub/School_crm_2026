@@ -1,12 +1,26 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { GraduationCap, Loader2, Lock, User, BookOpen, Users, CalendarCheck, ShieldCheck } from 'lucide-react';
+import {
+    AlertCircle,
+    ArrowRight,
+    BookOpen,
+    CalendarCheck,
+    Eye,
+    EyeOff,
+    GraduationCap,
+    Loader2,
+    Lock,
+    ShieldCheck,
+    Sparkles,
+    User,
+    Users,
+} from 'lucide-react';
 import { useAuth } from '../auth';
 
 const highlights = [
     { icon: Users, text: 'Student & staff records in one place' },
-    { icon: CalendarCheck, text: 'Attendance, exams, and timetables' },
-    { icon: BookOpen, text: 'Academics, library, and transport' },
+    { icon: CalendarCheck, text: 'Attendance, exams and timetables' },
+    { icon: BookOpen, text: 'Academics, library and transport' },
     { icon: ShieldCheck, text: 'Secure role-based access' },
 ];
 
@@ -15,6 +29,7 @@ export default function Login() {
     const navigate = useNavigate();
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
+    const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState('');
     const [submitting, setSubmitting] = useState(false);
 
@@ -35,45 +50,54 @@ export default function Login() {
         }
     };
 
-    return (
-        <div className="min-h-screen bg-bg flex">
-            {/* Left brand panel */}
-            <div className="hidden lg:flex lg:w-[46%] xl:w-[44%] relative overflow-hidden bg-gradient-to-br from-primary via-[#1a4a9e] to-[#0f2a66] text-white p-12 flex-col justify-between">
-                <div className="absolute -top-24 -left-24 w-80 h-80 rounded-full bg-white/5" />
-                <div className="absolute top-1/3 -right-16 w-64 h-64 rounded-full bg-white/5" />
-                <div className="absolute -bottom-20 left-1/4 w-72 h-72 rounded-full bg-secondary/10" />
+    const useDemoCredentials = () => {
+        setUsername('admin');
+        setPassword('password');
+        setError('');
+    };
 
-                <div className="relative">
+    return (
+        <div className="flex min-h-screen bg-bg">
+            {/* Brand panel */}
+            <div className="brand-mesh relative hidden w-[46%] flex-col justify-between overflow-hidden p-10 text-white lg:flex xl:w-[44%] xl:p-14">
+                <div className="pointer-events-none absolute inset-0 opacity-[0.12]" style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, white 1px, transparent 0)', backgroundSize: '28px 28px' }} />
+                <div className="absolute -left-24 -top-24 h-80 w-80 rounded-full bg-white/[0.06] blur-2xl" />
+                <div className="absolute -bottom-28 right-0 h-96 w-96 rounded-full bg-sky-400/20 blur-3xl" />
+
+                <div className="relative animate-fade-up">
                     <div className="flex items-center gap-3">
-                        <div className="w-12 h-12 rounded-xl bg-white/15 backdrop-blur flex items-center justify-center ring-1 ring-white/20">
-                            <GraduationCap className="w-7 h-7 text-white" />
+                        <div className="icon-tile h-12 w-12 bg-white/15 ring-1 ring-white/25 backdrop-blur-md">
+                            <GraduationCap className="h-7 w-7" />
                         </div>
                         <div>
-                            <p className="text-lg font-bold leading-tight">Sunrise Public School</p>
-                            <p className="text-blue-200 text-sm">School Management System</p>
+                            <p className="text-lg font-bold leading-tight tracking-tight">Sunrise Public School</p>
+                            <p className="text-xs font-medium uppercase tracking-[0.14em] text-blue-200">School Management System</p>
                         </div>
                     </div>
                 </div>
 
-                <div className="relative">
-                    <p className="text-blue-200 text-sm font-medium uppercase tracking-wider mb-3">Welcome back</p>
-                    <h2 className="text-4xl xl:text-5xl font-bold leading-tight">
+                <div className="relative animate-fade-up" style={{ animationDelay: '100ms' }}>
+                    <span className="soft-badge border-white/20 bg-white/10 text-blue-100 backdrop-blur">
+                        <Sparkles className="h-3.5 w-3.5 text-secondary" />
+                        Welcome back
+                    </span>
+                    <h2 className="mt-5 text-4xl font-bold leading-[1.15] tracking-tight xl:text-5xl">
                         Manage your school,
                         <span className="text-secondary"> beautifully.</span>
                     </h2>
-                    <p className="mt-5 text-blue-100/90 text-base max-w-md leading-relaxed">
-                        A single place for admissions, attendance, fees, exams, and everything that keeps your school running smoothly.
+                    <p className="mt-5 max-w-md text-[15px] leading-relaxed text-blue-100/90">
+                        Admissions, attendance, fees, exams — everything that keeps your school running smoothly, in one calm workspace.
                     </p>
 
-                    <div className="mt-10 space-y-4">
+                    <div className="mt-10 grid grid-cols-1 gap-3 xl:grid-cols-2">
                         {highlights.map((h) => {
                             const Icon = h.icon;
                             return (
-                                <div key={h.text} className="flex items-center gap-3">
-                                    <div className="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center ring-1 ring-white/10">
-                                        <Icon className="w-4 h-4 text-secondary" />
-                                    </div>
-                                    <span className="text-sm text-blue-50">{h.text}</span>
+                                <div key={h.text} className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.07] p-3 backdrop-blur-sm transition-colors hover:bg-white/[0.12]">
+                                    <span className="icon-tile h-9 w-9 bg-white/10 text-secondary ring-1 ring-white/10">
+                                        <Icon className="h-4 w-4" />
+                                    </span>
+                                    <span className="text-[13px] leading-snug text-blue-50">{h.text}</span>
                                 </div>
                             );
                         })}
@@ -85,37 +109,37 @@ export default function Login() {
                 </p>
             </div>
 
-            {/* Right form panel */}
-            <div className="flex-1 flex items-center justify-center p-6 sm:p-10">
-                <div className="w-full max-w-md">
-                    <div className="lg:hidden flex items-center gap-3 mb-10">
-                        <div className="w-11 h-11 rounded-xl bg-primary flex items-center justify-center">
-                            <GraduationCap className="w-6 h-6 text-white" />
+            {/* Form panel */}
+            <div className="flex flex-1 items-center justify-center p-5 sm:p-10">
+                <div className="w-full max-w-md animate-fade-up">
+                    <div className="mb-9 flex items-center gap-3 lg:hidden">
+                        <div className="icon-tile h-11 w-11 bg-gradient-to-br from-primary to-[#2f65c4] text-white shadow-md shadow-primary/20">
+                            <GraduationCap className="h-6 w-6" />
                         </div>
                         <div>
-                            <p className="font-bold text-ink leading-tight">Sunrise Public School</p>
-                            <p className="text-xs text-muted">School Management System</p>
+                            <p className="font-bold leading-tight text-ink">Sunrise Public School</p>
+                            <p className="text-[11px] font-medium uppercase tracking-[0.1em] text-muted">School Management</p>
                         </div>
                     </div>
 
-                    <div className="mb-8">
-                        <h1 className="text-2xl sm:text-3xl font-bold text-ink">Sign in to your account</h1>
-                        <p className="text-sm text-muted mt-2">Enter your credentials to access the dashboard.</p>
+                    <div className="mb-7">
+                        <span className="eyebrow">Secure access</span>
+                        <h1 className="mt-2 text-[28px] font-bold tracking-tight text-ink sm:text-3xl">Sign in to your account</h1>
+                        <p className="mt-2 text-sm text-muted">Enter your credentials to open your workspace.</p>
                     </div>
 
-                    <form onSubmit={handleSubmit} className="bg-white rounded-2xl shadow-sm border border-line p-6 sm:p-8 space-y-5">
+                    <form onSubmit={handleSubmit} className="surface space-y-5 p-6 shadow-panel sm:p-8">
                         {error && (
-                            <div className="px-4 py-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700">
-                                {error}
+                            <div className="animate-pop-in flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+                                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                                <span>{error}</span>
                             </div>
                         )}
 
                         <div>
-                            <label htmlFor="username" className="block text-sm font-medium text-ink mb-1.5">
-                                Username
-                            </label>
+                            <label htmlFor="username" className="field-label">Username</label>
                             <div className="relative">
-                                <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted" />
+                                <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
                                 <input
                                     id="username"
                                     type="text"
@@ -123,50 +147,60 @@ export default function Login() {
                                     required
                                     value={username}
                                     onChange={(e) => setUsername(e.target.value)}
-                                    className="w-full pl-9 pr-4 py-2.5 text-sm border border-line rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-shadow"
+                                    className="field-input pl-10"
                                     placeholder="Enter your username"
                                 />
                             </div>
                         </div>
 
                         <div>
-                            <div className="flex items-center justify-between mb-1.5">
-                                <label htmlFor="password" className="block text-sm font-medium text-ink">
-                                    Password
-                                </label>
+                            <div className="mb-1.5 flex items-center justify-between">
+                                <label htmlFor="password" className="field-label mb-0">Password</label>
                                 <span className="text-xs text-muted">Forgot password? Contact admin</span>
                             </div>
                             <div className="relative">
-                                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted" />
+                                <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
                                 <input
                                     id="password"
-                                    type="password"
+                                    type={showPassword ? 'text' : 'password'}
                                     autoComplete="current-password"
                                     required
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
-                                    className="w-full pl-9 pr-4 py-2.5 text-sm border border-line rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-shadow"
+                                    className="field-input px-10"
                                     placeholder="Enter your password"
                                 />
+                                <button
+                                    type="button"
+                                    onClick={() => setShowPassword(!showPassword)}
+                                    className="absolute right-2.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-muted transition-colors hover:bg-bg hover:text-primary"
+                                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                                >
+                                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                                </button>
                             </div>
                         </div>
 
-                        <button
-                            type="submit"
-                            disabled={submitting}
-                            className="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-primary hover:bg-primary-dark disabled:opacity-60 text-white text-sm font-semibold rounded-lg transition-colors shadow-sm"
-                        >
-                            {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
-                            {submitting ? 'Signing in...' : 'Sign In'}
+                        <button type="submit" disabled={submitting} className="btn-primary h-11 w-full">
+                            {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}
+                            {submitting ? 'Signing in…' : 'Sign In'}
+                            {!submitting && <ArrowRight className="ml-auto h-4 w-4 opacity-70" />}
                         </button>
 
-                        <p className="text-xs text-muted text-center pt-1">
-                            Demo credentials: <span className="font-medium text-ink">admin</span> / <span className="font-medium text-ink">password</span>
-                        </p>
+                        <div className="flex items-center gap-3">
+                            <span className="h-px flex-1 bg-line" />
+                            <span className="text-[11px] font-medium uppercase tracking-wider text-muted">Demo access</span>
+                            <span className="h-px flex-1 bg-line" />
+                        </div>
+
+                        <button type="button" onClick={useDemoCredentials} className="btn-quiet w-full justify-between">
+                            <span className="text-xs text-muted">Use <span className="font-semibold text-ink">admin</span> / <span className="font-semibold text-ink">password</span></span>
+                            <ArrowRight className="h-3.5 w-3.5" />
+                        </button>
                     </form>
 
-                    <p className="text-center text-xs text-muted mt-6">
-                        Authorized school personnel only. All access is logged.
+                    <p className="mt-6 text-center text-xs text-muted">
+                        Authorized school personnel only · All access is logged
                     </p>
                 </div>
             </div>

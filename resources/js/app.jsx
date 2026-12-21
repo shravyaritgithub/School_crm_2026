@@ -1,12 +1,33 @@
 import './react-refresh';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { GraduationCap } from 'lucide-react';
 import { AuthProvider, useAuth } from './auth';
 import Layout from './components/Layout';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import ModulePage from './pages/ModulePage';
 import { navItems } from './nav';
+
+function LoadingScreen() {
+    return (
+        <div className="brand-mesh flex min-h-screen flex-col items-center justify-center gap-5 text-white">
+            <div className="animate-fade-up flex flex-col items-center gap-4">
+                <div className="relative flex h-16 w-16 items-center justify-center rounded-2xl bg-white/15 ring-1 ring-white/25 backdrop-blur-md">
+                    <GraduationCap className="h-8 w-8" />
+                    <span className="absolute -inset-1 animate-ping rounded-2xl border border-white/20" />
+                </div>
+                <div className="text-center">
+                    <p className="text-lg font-bold tracking-tight">Sunrise Public School</p>
+                    <p className="mt-1 text-sm text-blue-200">Loading your workspace…</p>
+                </div>
+                <div className="h-1 w-40 overflow-hidden rounded-full bg-white/15">
+                    <div className="h-full w-1/2 animate-pulse rounded-full bg-secondary" />
+                </div>
+            </div>
+        </div>
+    );
+}
 
 function moduleRoutes() {
     const routes = [];
@@ -45,13 +66,7 @@ function moduleRoutes() {
 function ProtectedRoutes() {
     const { user, loading } = useAuth();
 
-    if (loading) {
-        return (
-            <div className="min-h-screen flex items-center justify-center bg-bg">
-                <div className="w-10 h-10 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
-            </div>
-        );
-    }
+    if (loading) return <LoadingScreen />;
 
     if (!user) return <Navigate to="/login" replace />;
 
@@ -82,15 +97,14 @@ export default function App() {
 
 function LoginRoute() {
     const { user, loading } = useAuth();
-    if (loading) {
-        return (
-            <div className="min-h-screen flex items-center justify-center bg-bg">
-                <div className="w-10 h-10 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
-            </div>
-        );
-    }
+    if (loading) return <LoadingScreen />;
     if (user) return <Navigate to="/dashboard" replace />;
     return <Login />;
 }
 
-createRoot(document.getElementById('root')).render(<App />);
+const rootElement = document.getElementById('root');
+
+if (rootElement && !rootElement.dataset.reactRoot) {
+    rootElement.dataset.reactRoot = 'true';
+    createRoot(rootElement).render(<App />);
+}

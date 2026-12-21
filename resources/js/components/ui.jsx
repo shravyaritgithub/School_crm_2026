@@ -1,19 +1,20 @@
 import { useState } from 'react';
-import { ChevronLeft, ChevronRight, Download, Eye, Filter, Pencil, Plus, Search, Trash2, Inbox } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Download, Eye, Filter, Inbox, Info, Pencil, Plus, Search, Trash2, Upload } from 'lucide-react';
 
 export function PageHeader({ title, subtitle, actionLabel, actionIcon: ActionIcon = Plus, onAction }) {
     return (
-        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-6">
-            <div>
-                <h2 className="text-2xl font-bold text-ink tracking-tight">{title}</h2>
-                {subtitle && <p className="text-sm text-muted mt-1">{subtitle}</p>}
+        <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div className="animate-fade-up">
+                <div className="mb-2 flex items-center gap-2">
+                    <span className="h-5 w-1 rounded-full bg-gradient-to-b from-secondary to-primary" />
+                    <span className="eyebrow">Workspace</span>
+                </div>
+                <h2 className="text-2xl font-bold tracking-tight text-ink sm:text-[28px]">{title}</h2>
+                {subtitle && <p className="section-subtitle">{subtitle}</p>}
             </div>
             {actionLabel && (
-                <button
-                    onClick={onAction}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 bg-primary hover:bg-primary-dark text-white text-sm font-medium rounded-lg transition-colors shadow-sm shrink-0"
-                >
-                    <ActionIcon className="w-4 h-4" />
+                <button onClick={onAction} className="btn-primary shrink-0">
+                    <ActionIcon className="h-4 w-4" />
                     {actionLabel}
                 </button>
             )}
@@ -35,19 +36,22 @@ const STAT_STYLES = [
 export function StatCards({ stats }) {
     if (!stats?.length) return null;
     return (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             {stats.map((s, i) => {
                 const style = STAT_STYLES[i % STAT_STYLES.length];
                 const Icon = s.icon;
                 return (
-                    <div key={s.label} className="bg-white rounded-xl border border-line shadow-sm p-4 sm:p-5 flex items-center gap-4 hover:shadow-md transition-shadow">
-                        <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ring-4 ${style.icon}`}>
-                            {Icon ? <Icon className="w-5 h-5" /> : <span className={`w-2 h-2 rounded-full ${style.dot}`} />}
+                    <div key={s.label} className="surface surface-hover animate-fade-up overflow-hidden p-4 sm:p-5" style={{ animationDelay: `${i * 60}ms` }}>
+                        <div className="flex items-center gap-4">
+                            <div className={`icon-tile h-11 w-11 ring-4 ${style.icon}`}>
+                                {Icon ? <Icon className="h-5 w-5" /> : <span className={`h-2 w-2 rounded-full ${style.dot}`} />}
+                            </div>
+                            <div className="min-w-0">
+                                <p className="text-xl font-bold leading-tight tracking-tight text-ink sm:text-2xl">{s.value}</p>
+                                <p className="mt-1 truncate text-xs font-medium text-muted">{s.label}</p>
+                            </div>
                         </div>
-                        <div className="min-w-0">
-                            <p className="text-xl font-bold text-ink leading-tight">{s.value}</p>
-                            <p className="text-xs text-muted mt-0.5 truncate">{s.label}</p>
-                        </div>
+                        <div className={`mt-4 h-0.5 w-10 rounded-full opacity-70 ${style.dot}`} />
                     </div>
                 );
             })}
@@ -56,54 +60,53 @@ export function StatCards({ stats }) {
 }
 
 const BADGE_COLORS = {
-    green: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    red: 'bg-red-50 text-red-700 border-red-200',
-    amber: 'bg-amber-50 text-amber-700 border-amber-200',
-    blue: 'bg-blue-50 text-primary border-blue-200',
-    slate: 'bg-slate-100 text-slate-600 border-slate-200',
-    violet: 'bg-violet-50 text-violet-700 border-violet-200',
+    green: 'border-emerald-200 bg-emerald-50 text-emerald-700',
+    red: 'border-red-200 bg-red-50 text-red-700',
+    amber: 'border-amber-200 bg-amber-50 text-amber-700',
+    blue: 'border-blue-200 bg-blue-50 text-primary',
+    slate: 'border-slate-200 bg-slate-100 text-slate-600',
+    violet: 'border-violet-200 bg-violet-50 text-violet-700',
 };
 
 export function Badge({ tone = 'slate', children }) {
-    return (
-        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${BADGE_COLORS[tone]}`}>
-            {children}
-        </span>
-    );
+    return <span className={`soft-badge ${BADGE_COLORS[tone] || BADGE_COLORS.slate}`}>{children}</span>;
 }
 
 export function FilterBar({ searchPlaceholder = 'Search...', filters = [] }) {
     return (
-        <div className="bg-white rounded-xl border border-line shadow-sm p-4 mb-4">
-            <div className="flex flex-col md:flex-row gap-3">
-                <div className="relative flex-1">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted" />
+        <div className="surface mb-4 animate-fade-up p-4">
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+                <div className="group relative flex-1">
+                    <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted transition-colors group-focus-within:text-primary" />
                     <input
                         type="text"
                         placeholder={searchPlaceholder}
-                        className="w-full pl-9 pr-4 py-2.5 text-sm bg-bg/60 border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-shadow"
+                        className="field-input pl-10"
                     />
                 </div>
                 {filters.map((f) => (
-                    <select
-                        key={f.label}
-                        className="px-3 py-2.5 text-sm bg-white border border-line rounded-lg text-ink focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary md:w-44"
-                        defaultValue=""
-                    >
-                        <option value="">{f.label}</option>
-                        {f.options.map((o) => (
-                            <option key={o} value={o}>{o}</option>
-                        ))}
-                    </select>
+                    <div className="relative min-w-[160px] flex-1 lg:max-w-44" key={f.label}>
+                        <select
+                            className="field-input cursor-pointer appearance-none pr-9"
+                            defaultValue=""
+                            aria-label={f.label}
+                        >
+                            <option value="">{f.label}</option>
+                            {f.options.map((o) => (
+                                <option key={o} value={o}>{o}</option>
+                            ))}
+                        </select>
+                        <ChevronDownIcon />
+                    </div>
                 ))}
-                <div className="flex items-center gap-2">
-                    <button className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-primary border border-primary/20 bg-primary/5 rounded-lg hover:bg-primary/10 transition-colors">
-                        <Filter className="w-4 h-4" />
-                        <span className="hidden sm:inline">Filter</span>
+                <div className="flex shrink-0 items-center gap-2">
+                    <button className="btn-soft flex-1 lg:flex-none">
+                        <Filter className="h-4 w-4" />
+                        <span>Filter</span>
                     </button>
-                    <button className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-muted border border-line rounded-lg hover:bg-bg transition-colors">
-                        <Download className="w-4 h-4" />
-                        <span className="hidden sm:inline">Export</span>
+                    <button className="btn-quiet flex-1 lg:flex-none">
+                        <Download className="h-4 w-4" />
+                        <span>Export</span>
                     </button>
                 </div>
             </div>
@@ -111,11 +114,27 @@ export function FilterBar({ searchPlaceholder = 'Search...', filters = [] }) {
     );
 }
 
+function ChevronDownIcon() {
+    return (
+        <svg
+            className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+        >
+            <path d="m6 9 6 6 6-6" />
+        </svg>
+    );
+}
+
 const ACTION_ICONS = { view: Eye, edit: Pencil, delete: Trash2 };
 const ACTION_STYLES = {
-    view: 'hover:text-primary hover:bg-primary/5',
-    edit: 'hover:text-emerald-600 hover:bg-emerald-50',
-    delete: 'hover:text-red-600 hover:bg-red-50',
+    view: 'hover:bg-primary/10 hover:text-primary',
+    edit: 'hover:bg-emerald-50 hover:text-emerald-600',
+    delete: 'hover:bg-rose-50 hover:text-rose-600',
 };
 
 export function DataTable({ columns, rows, total, pageSize = 10 }) {
@@ -127,64 +146,64 @@ export function DataTable({ columns, rows, total, pageSize = 10 }) {
     const to = Math.min(safePage * pageSize, totalCount);
 
     return (
-        <div className="bg-white rounded-xl border border-line shadow-sm overflow-hidden">
+        <div className="surface animate-fade-up overflow-hidden">
             <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                     <thead>
-                        <tr className="bg-bg/80 border-b border-line">
+                        <tr className="border-b border-line bg-bg/70">
                             {columns.map((c) => (
-                                <th key={c.key} className={`px-4 py-3.5 text-left text-xs font-semibold text-muted uppercase tracking-wide whitespace-nowrap ${c.className || ''}`}>
+                                <th key={c.key} className={`whitespace-nowrap px-4 py-3.5 text-left text-[11px] font-bold uppercase tracking-[0.1em] text-muted ${c.className || ''}`}>
                                     {c.label}
                                 </th>
                             ))}
-                            <th className="px-4 py-3.5 text-right text-xs font-semibold text-muted uppercase tracking-wide">Actions</th>
+                            <th className="whitespace-nowrap px-4 py-3.5 text-right text-[11px] font-bold uppercase tracking-[0.1em] text-muted">Actions</th>
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-line">
+                    <tbody className="divide-y divide-line/80">
                         {rows.length === 0 ? (
                             <tr>
                                 <td colSpan={columns.length + 1} className="px-4 py-16 text-center">
-                                    <div className="flex flex-col items-center gap-2 text-muted">
-                                        <div className="w-12 h-12 rounded-full bg-bg flex items-center justify-center">
-                                            <Inbox className="w-5 h-5" />
+                                    <div className="flex flex-col items-center gap-2">
+                                        <div className="icon-tile h-14 w-14 bg-primary-soft text-primary">
+                                            <Inbox className="h-6 w-6" />
                                         </div>
-                                        <p className="text-sm font-medium text-ink">No records found</p>
-                                        <p className="text-xs">Try adjusting your filters or add a new record.</p>
+                                        <p className="mt-1 text-sm font-semibold text-ink">No records found</p>
+                                        <p className="text-xs text-muted">Try adjusting your filters or add a new record.</p>
                                     </div>
                                 </td>
                             </tr>
                         ) : (
                             rows.map((row, i) => (
-                                <tr key={row.id ?? i} className="hover:bg-primary/[0.02] transition-colors">
+                                <tr key={row.id ?? i} className="group transition-colors hover:bg-primary/[0.025]">
                                     {columns.map((c) => (
-                                        <td key={c.key} className="px-4 py-3.5 text-ink whitespace-nowrap">
+                                        <td key={c.key} className="whitespace-nowrap px-4 py-3.5 text-ink">
                                             {c.badge ? (
                                                 <Badge tone={c.badge[row[c.key]] || 'slate'}>{row[c.key]}</Badge>
                                             ) : c.editable ? (
                                                 <input
                                                     type={c.inputType || 'number'}
                                                     defaultValue={row[c.key]}
-                                                    className="w-20 px-2 py-1.5 text-sm border border-line rounded-md focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                                                    className="w-20 rounded-lg border border-line px-2 py-1.5 text-sm outline-none focus:border-primary focus:ring-4 focus:ring-primary/10"
                                                 />
                                             ) : (
-                                                <span className={c.key === 'name' || c.key === 'title' ? 'font-medium text-ink' : ''}>
-                                                    {row[c.key] ?? <span className="text-muted">—</span>}
+                                                <span className={c.key === 'name' || c.key === 'title' ? 'font-semibold text-ink' : 'text-muted'}>
+                                                    {row[c.key] ?? <span className="text-muted/60">—</span>}
                                                 </span>
                                             )}
                                         </td>
                                     ))}
                                     <td className="px-4 py-3.5">
-                                        <div className="flex items-center justify-end gap-1">
+                                        <div className="flex items-center justify-end gap-1 opacity-70 transition-opacity group-hover:opacity-100">
                                             {(row.actions || ['view', 'edit', 'delete']).map((a) => {
                                                 const Icon = ACTION_ICONS[a];
                                                 if (!Icon) return null;
                                                 return (
                                                     <button
                                                         key={a}
-                                                        className={`p-1.5 text-muted rounded-md transition-colors ${ACTION_STYLES[a] || 'hover:text-primary hover:bg-primary/5'}`}
+                                                        className={`icon-tile h-8 w-8 text-muted transition-colors ${ACTION_STYLES[a] || 'hover:bg-primary/10 hover:text-primary'}`}
                                                         title={a.charAt(0).toUpperCase() + a.slice(1)}
                                                     >
-                                                        <Icon className="w-4 h-4" />
+                                                        <Icon className="h-4 w-4" />
                                                     </button>
                                                 );
                                             })}
@@ -196,17 +215,17 @@ export function DataTable({ columns, rows, total, pageSize = 10 }) {
                     </tbody>
                 </table>
             </div>
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3.5 border-t border-line bg-bg/40">
+            <div className="flex flex-col items-center justify-between gap-3 border-t border-line bg-bg/50 px-4 py-3.5 sm:flex-row">
                 <p className="text-xs text-muted">
-                    Showing <span className="font-medium text-ink">{from}</span> to <span className="font-medium text-ink">{to}</span> of <span className="font-medium text-ink">{totalCount}</span> entries
+                    Showing <span className="font-semibold text-ink">{from}</span> to <span className="font-semibold text-ink">{to}</span> of <span className="font-semibold text-ink">{totalCount}</span> entries
                 </p>
                 <div className="flex items-center gap-1">
                     <button
                         onClick={() => setPage((p) => Math.max(1, p - 1))}
                         disabled={safePage === 1}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-line bg-white text-xs text-muted hover:text-primary disabled:opacity-40 disabled:hover:text-muted transition-colors"
+                        className="btn h-8 gap-1 rounded-lg border border-line bg-white px-2.5 text-xs text-muted hover:border-primary/30 hover:text-primary disabled:opacity-40"
                     >
-                        <ChevronLeft className="w-3.5 h-3.5" /> Prev
+                        <ChevronLeft className="h-3.5 w-3.5" /> Prev
                     </button>
                     {Array.from({ length: Math.min(5, pages) }, (_, i) => {
                         const start = Math.max(1, Math.min(pages - 4, safePage - 2));
@@ -216,10 +235,10 @@ export function DataTable({ columns, rows, total, pageSize = 10 }) {
                             <button
                                 key={p}
                                 onClick={() => setPage(p)}
-                                className={`min-w-8 h-8 px-2 text-xs rounded-md border transition-colors ${
+                                className={`h-8 min-w-8 rounded-lg border px-2 text-xs font-semibold transition-colors ${
                                     p === safePage
-                                        ? 'bg-primary text-white border-primary shadow-sm'
-                                        : 'bg-white text-muted border-line hover:text-primary hover:border-primary/30'
+                                        ? 'border-primary bg-primary text-white shadow-sm'
+                                        : 'border-line bg-white text-muted hover:border-primary/30 hover:text-primary'
                                 }`}
                             >
                                 {p}
@@ -229,9 +248,9 @@ export function DataTable({ columns, rows, total, pageSize = 10 }) {
                     <button
                         onClick={() => setPage((p) => Math.min(pages, p + 1))}
                         disabled={safePage === pages}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-line bg-white text-xs text-muted hover:text-primary disabled:opacity-40 disabled:hover:text-muted transition-colors"
+                        className="btn h-8 gap-1 rounded-lg border border-line bg-white px-2.5 text-xs text-muted hover:border-primary/30 hover:text-primary disabled:opacity-40"
                     >
-                        Next <ChevronRight className="w-3.5 h-3.5" />
+                        Next <ChevronRight className="h-3.5 w-3.5" />
                     </button>
                 </div>
             </div>
@@ -239,65 +258,73 @@ export function DataTable({ columns, rows, total, pageSize = 10 }) {
     );
 }
 
-const inputCls = 'w-full px-3 py-2.5 text-sm border border-line rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-shadow';
-
 export function FormCard({ fields, onSubmit }) {
     return (
         <form
-            className="bg-white rounded-xl border border-line shadow-sm overflow-hidden"
+            className="surface animate-fade-up overflow-hidden"
             onSubmit={(e) => {
                 e.preventDefault();
                 onSubmit?.(e);
             }}
         >
-            <div className="px-6 py-4 border-b border-line bg-bg/40">
-                <h3 className="text-sm font-semibold text-ink">Details</h3>
-                <p className="text-xs text-muted mt-0.5">Fill in the information below. Fields marked with * are required.</p>
+            <div className="flex items-center gap-3 border-b border-line bg-gradient-to-r from-primary-soft to-white px-6 py-4">
+                <div className="icon-tile h-9 w-9 bg-white text-primary ring-1 ring-primary/10">
+                    <Info className="h-4 w-4" />
+                </div>
+                <div>
+                    <h3 className="section-title">Record details</h3>
+                    <p className="text-xs text-muted">Fields marked with <span className="font-semibold text-rose-500">*</span> are required.</p>
+                </div>
             </div>
             <div className="p-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                     {fields.map((f) => (
-                        <div key={f.name} className={f.span === 'full' || f.type === 'textarea' ? 'md:col-span-2' : ''}>
-                            <label className="block text-sm font-medium text-ink mb-1.5">
+                        <div key={f.name} className={f.span === 'full' || f.type === 'textarea' || f.type === 'file' ? 'md:col-span-2' : ''}>
+                            <label className="field-label">
                                 {f.label}
-                                {f.required && <span className="text-red-500 ml-0.5">*</span>}
+                                {f.required && <span className="ml-0.5 text-rose-500">*</span>}
                             </label>
                             {f.type === 'select' ? (
-                                <select name={f.name} required={f.required} className={inputCls} defaultValue="">
+                                <select name={f.name} required={f.required} className="field-input cursor-pointer" defaultValue="">
                                     <option value="" disabled>Select {f.label.toLowerCase()}</option>
                                     {(f.options || []).map((o) => (
                                         <option key={o} value={o}>{o}</option>
                                     ))}
                                 </select>
                             ) : f.type === 'textarea' ? (
-                                <textarea name={f.name} rows={4} placeholder={f.placeholder || `Enter ${f.label.toLowerCase()}`} className={inputCls} />
-                            ) : f.type === 'file' ? (
-                                <input
-                                    type="file"
+                                <textarea
                                     name={f.name}
-                                    className="w-full px-3 py-2 text-sm border border-line rounded-lg bg-white file:mr-3 file:px-3 file:py-1.5 file:rounded-md file:border-0 file:bg-primary/10 file:text-primary file:text-xs file:font-medium hover:file:bg-primary/15"
+                                    rows={4}
+                                    placeholder={f.placeholder || `Enter ${f.label.toLowerCase()}`}
+                                    className="field-input resize-y"
                                 />
+                            ) : f.type === 'file' ? (
+                                <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-line bg-bg/60 px-4 py-3 transition-colors hover:border-primary/40 hover:bg-primary-soft/50">
+                                    <input type="file" name={f.name} className="sr-only" />
+                                    <span className="icon-tile h-9 w-9 bg-white text-primary ring-1 ring-line">
+                                        <Upload className="h-4 w-4" />
+                                    </span>
+                                    <span className="text-sm text-muted">
+                                        <span className="font-semibold text-primary">Choose a file</span> or drag it here
+                                    </span>
+                                </label>
                             ) : (
                                 <input
                                     type={f.type || 'text'}
                                     name={f.name}
                                     required={f.required}
                                     placeholder={f.placeholder || `Enter ${f.label.toLowerCase()}`}
-                                    className={inputCls}
+                                    className="field-input"
                                 />
                             )}
-                            {f.hint && <p className="text-xs text-muted mt-1.5">{f.hint}</p>}
+                            {f.hint && <p className="mt-1.5 text-xs text-muted">{f.hint}</p>}
                         </div>
                     ))}
                 </div>
             </div>
-            <div className="flex items-center gap-3 px-6 py-4 border-t border-line bg-bg/40">
-                <button type="submit" className="px-5 py-2.5 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-lg transition-colors shadow-sm">
-                    Save
-                </button>
-                <button type="button" className="px-5 py-2.5 text-sm font-medium text-muted border border-line rounded-lg hover:bg-bg hover:text-ink transition-colors">
-                    Cancel
-                </button>
+            <div className="flex items-center gap-3 border-t border-line bg-bg/50 px-6 py-4">
+                <button type="submit" className="btn-primary">Save changes</button>
+                <button type="button" className="btn-quiet">Cancel</button>
             </div>
         </form>
     );
